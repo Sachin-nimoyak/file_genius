@@ -1,4 +1,27 @@
-version: '3.8'
+# version: '3.8'
+
+# services:
+#   qdrant:
+#     image: qdrant/qdrant:latest
+#     container_name: qdrant
+#     ports:
+#       - "6335:6333"
+#       - "6336:6334"
+#     volumes:
+#       - ./qdrant_storage:/qdrant/storage
+#     environment:
+#       - QDRANT__SERVICE__GRPC_PORT=6334
+#     restart: unless-stopped
+#     networks:
+#       - rag-network
+
+
+# networks:
+#   rag-network:
+#     driver: bridge
+
+# volumes:
+#   qdrant_storage:
 
 services:
   qdrant:
@@ -15,6 +38,33 @@ services:
     networks:
       - rag-network
 
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: vllm
+    runtime: nvidia 
+    ports:
+      - "8000:8000"
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    env_file:
+      - .env
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN}
+    ipc: host
+    command: >
+      ${LLM_MODEL:-meta-llama/Llama-3.2-3B-Instruct}
+      --dtype float16
+      --max-model-len 4096
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - rag-network
 
 networks:
   rag-network:
