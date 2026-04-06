@@ -446,7 +446,7 @@ def generate_answer(query, retrieved_results):
     
     context = "\n\n".join(context_parts)
     
-    # FIXED: 3-layer structured prompt
+#     # FIXED: 3-layer structured prompt
     prompt = f"""You are a helpful assistant. Answer the user's question using only the provided sources.
 
 User Question: {query}
@@ -460,8 +460,9 @@ Instructions:
    ## Detailed Answer  
    ## Summary
    
+   
 2. ## Introduction: 1-2 sentences giving the core answer upfront.
-3. ## Detailed Answer: 3-5 sentences with key facts, examples, and explanations.
+3. ## Detailed Answer: 10-12 sentences with key facts, examples, and explanations. Make it as detail as possible
 4. ## Summary: 1-2 sentences recapping the most important points.
 5. Begin each section naturally (e.g., "The retrieval pipeline processes queries through...")
 6. Use only information from the sources above - do not add external knowledge.
@@ -469,6 +470,8 @@ Instructions:
 8. If sources lack the answer, state in Introduction: "The provided documents do not contain this information." and keep other sections brief.
 
 Your Answer:"""
+
+
     
     try:
         import torch
@@ -478,7 +481,7 @@ Your Answer:"""
         with torch.no_grad():
             outputs = model.generate(
                 **inputs,
-                max_new_tokens=int(os.getenv('ANSWER_MAX_TOKENS', '2048')),  # INCREASED
+                max_new_tokens=int(os.getenv('ANSWER_MAX_TOKENS', '4096')),  # INCREASED
                 temperature=float(os.getenv('ANSWER_TEMPERATURE', '0.3')),
                 do_sample=True,
                 top_p=0.9,
